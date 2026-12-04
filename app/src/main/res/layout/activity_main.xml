@@ -1,0 +1,459 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#050914">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="28dp">
+
+            <!-- TOP BAR -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="STREAMBOX"
+                    android:textColor="#39A9FF"
+                    android:textSize="25sp"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="25dp"
+                    android:layout_height="1dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Home"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:padding="12dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Movies"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:padding="12dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TV Shows"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:padding="12dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Live TV"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:padding="12dp" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Subscriptions  ⊞"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+
+            </LinearLayout>
+
+            <!-- CATEGORY BAR -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="115dp"
+                    android:layout_height="42dp"
+                    android:background="#202B3B"
+                    android:gravity="center"
+                    android:text="Movies"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:focusable="true"
+                    android:clickable="true"
+                    android:backgroundTint="#202B3B" />
+
+                <TextView
+                    android:layout_width="115dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="12dp"
+                    android:background="#202B3B"
+                    android:gravity="center"
+                    android:text="TV Shows"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:focusable="true" />
+
+                <TextView
+                    android:layout_width="115dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="12dp"
+                    android:background="#202B3B"
+                    android:gravity="center"
+                    android:text="Live TV"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:focusable="true" />
+
+                <TextView
+                    android:layout_width="115dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="12dp"
+                    android:background="#202B3B"
+                    android:gravity="center"
+                    android:text="Free to me"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:focusable="true" />
+
+            </LinearLayout>
+
+            <!-- FEATURED BANNER -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="230dp"
+                android:layout_marginTop="12dp"
+                android:background="#14243D"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:padding="28dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="STREAMBOX ORIGINAL"
+                    android:textColor="#42A5FF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="FEATURED MOVIE"
+                    android:textColor="#FFFFFF"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Discover your next favourite story"
+                    android:textColor="#D0D8E5"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="130dp"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="16dp"
+                    android:background="#1688E8"
+                    android:gravity="center"
+                    android:text="▶  Watch Now"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold"
+                    android:focusable="true" />
+
+            </LinearLayout>
+
+            <!-- TOP 10 -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Top 10 in India"
+                android:textColor="#FFFFFF"
+                android:textSize="21sp"
+                android:textStyle="bold" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="105dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="160dp"
+                        android:layout_height="90dp"
+                        android:layout_margin="6dp"
+                        android:src="@drawable/pushpa2"
+                        android:scaleType="centerCrop"
+                        android:contentDescription="Pushpa 2 poster"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:foreground="@drawable/tv_focus" />
+
+                    <TextView
+                        android:layout_width="160dp"
+                        android:layout_height="90dp"
+                        android:layout_margin="6dp"
+                        android:background="#65446D"
+                        android:gravity="center"
+                        android:text="02  MOVIE"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        android:focusable="true" />
+
+                    <TextView
+                        android:layout_width="160dp"
+                        android:layout_height="90dp"
+                        android:layout_margin="6dp"
+                        android:background="#456B59"
+                        android:gravity="center"
+                        android:text="03  MOVIE"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        android:focusable="true" />
+
+                    <TextView
+                        android:layout_width="160dp"
+                        android:layout_height="90dp"
+                        android:layout_margin="6dp"
+                        android:background="#75513D"
+                        android:gravity="center"
+                        android:text="04  MOVIE"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        android:focusable="true" />
+
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- CONTINUE WATCHING -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Continue Watching"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="12dp"/>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <!-- CARD 1 -->
+                    <LinearLayout
+                        android:layout_width="220dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginEnd="14dp"
+                        android:background="#202B3B"
+                        android:padding="8dp"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:foreground="@drawable/tv_focus">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="110dp"
+                            android:gravity="center"
+                            android:text="MOVIE 01"
+                            android:textColor="#FFFFFF"
+                            android:textSize="20sp"
+                            android:background="#34516F"/>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Continue watching"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:layout_marginTop="8dp"/>
+
+                        <ProgressBar
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="5dp"
+                            android:max="100"
+                            android:progress="65"
+                            android:progressTint="#20B8E8"/>
+                    </LinearLayout>
+
+                    <!-- CARD 2 -->
+                    <LinearLayout
+                        android:layout_width="220dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginEnd="14dp"
+                        android:background="#202B3B"
+                        android:padding="8dp"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:foreground="@drawable/tv_focus">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="110dp"
+                            android:gravity="center"
+                            android:text="MOVIE 02"
+                            android:textColor="#FFFFFF"
+                            android:textSize="20sp"
+                            android:background="#51436D"/>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Continue watching"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:layout_marginTop="8dp"/>
+
+                        <ProgressBar
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="5dp"
+                            android:max="100"
+                            android:progress="35"
+                            android:progressTint="#20B8E8"/>
+                    </LinearLayout>
+
+                    <!-- CARD 3 -->
+                    <LinearLayout
+                        android:layout_width="220dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginEnd="14dp"
+                        android:background="#202B3B"
+                        android:padding="8dp"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:foreground="@drawable/tv_focus">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="110dp"
+                            android:gravity="center"
+                            android:text="MOVIE 03"
+                            android:textColor="#FFFFFF"
+                            android:textSize="20sp"
+                            android:background="#38665D"/>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Continue watching"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:layout_marginTop="8dp"/>
+
+                        <ProgressBar
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="5dp"
+                            android:max="100"
+                            android:progress="80"
+                            android:progressTint="#20B8E8"/>
+                    </LinearLayout>
+
+                </LinearLayout>
+            </HorizontalScrollView>
+
+
+            <!-- FEATURED ORIGINALS -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Featured Originals"
+                android:textColor="#FFFFFF"
+                android:textSize="21sp"
+                android:textStyle="bold" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="110dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="190dp"
+                        android:layout_height="95dp"
+                        android:layout_margin="6dp"
+                        android:background="#234C72"
+                        android:gravity="center"
+                        android:text="ORIGINAL 01"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        android:focusable="true" />
+
+                    <TextView
+                        android:layout_width="190dp"
+                        android:layout_height="95dp"
+                        android:layout_margin="6dp"
+                        android:background="#5A365D"
+                        android:gravity="center"
+                        android:text="ORIGINAL 02"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        android:focusable="true" />
+
+                    <TextView
+                        android:layout_width="190dp"
+                        android:layout_height="95dp"
+                        android:layout_margin="6dp"
+                        android:background="#496044"
+                        android:gravity="center"
+                        android:text="ORIGINAL 03"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        android:focusable="true" />
+
+                </LinearLayout>
+            </HorizontalScrollView>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
