@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Streambox"
+rootProject.name = "CINEVERSE"
 include(":app")
