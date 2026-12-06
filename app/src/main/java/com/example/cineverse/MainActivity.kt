@@ -23,6 +23,7 @@ import com.example.cineverse.data.model.TvShow
 import com.example.cineverse.data.repository.MovieRepository
 import com.example.cineverse.player.PlayerActivity
 import com.example.cineverse.ui.theme.CINEVERSETheme
+import kotlinx.coroutines.withTimeoutOrNull
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,13 +61,32 @@ fun HomeScreen(onPlayClick: () -> Unit) {
             if (BuildConfig.TMDB_API_KEY.isBlank()) {
                 errorMessage = "TMDB API key is missing. Check local.properties."
             } else {
-                trendingMovies = repository.getTrendingMovies().results
-                popularMovies = repository.getPopularMovies().results
-                popularTvShows = repository.getPopularTvShows().results
-                airingTodayTv = repository.getAiringTodayTvShows().results
+                val success = withTimeoutOrNull(3000L) {
+                    trendingMovies = repository.getTrendingMovies().results
+                    popularMovies = repository.getPopularMovies().results
+                    popularTvShows = repository.getPopularTvShows().results
+                    airingTodayTv = repository.getAiringTodayTvShows().results
+                    true
+                } ?: false
+
+                if (!success) {
+                    throw Exception("Network timeout")
+                }
             }
-        } catch (e: Exception) {
-            errorMessage = "Error loading data: ${e.message}"
+        } catch (_: Exception) {
+            // Graceful fallback to demo sample data instantly when offline/network restricted
+            trendingMovies = listOf(
+                Movie(1, "The Dark Knight", "Action thriller masterpiece", null, null, 9.0, "2008-07-18"),
+                Movie(2, "Inception", "Sci-Fi dream heist", null, null, 8.8, "2010-07-16"),
+                Movie(3, "Interstellar", "Space exploration epic", null, null, 8.7, "2014-11-07")
+            )
+            popularMovies = trendingMovies
+            popularTvShows = listOf(
+                TvShow(1, "Breaking Bad", "Chemistry teacher turns kingpin", null, null, 9.5, "2008-01-20"),
+                TvShow(2, "Stranger Things", "Sci-Fi mystery adventure", null, null, 8.7, "2016-07-15")
+            )
+            airingTodayTv = popularTvShows
+            errorMessage = "Offline Mode: Showing sample demo content."
         } finally {
             isLoading = false
         }
@@ -111,7 +131,7 @@ fun HomeScreen(onPlayClick: () -> Unit) {
         }
 
         errorMessage?.let { error ->
-            Text(text = error, color = Color.Red, fontSize = 16.sp)
+            Text(text = error, color = Color.Yellow, fontSize = 14.sp, modifier = Modifier.padding(bottom = 8.dp))
         }
 
         if (trendingMovies.isNotEmpty()) {
