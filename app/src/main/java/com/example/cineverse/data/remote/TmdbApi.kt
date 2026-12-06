@@ -3,6 +3,7 @@ package com.example.cineverse.data.remote
 import com.example.cineverse.data.model.CreditResponse
 import com.example.cineverse.data.model.MovieDetails
 import com.example.cineverse.data.model.MovieResponse
+import com.example.cineverse.data.model.SeasonDetails
 import com.example.cineverse.data.model.TvShowDetails
 import com.example.cineverse.data.model.TvShowResponse
 import retrofit2.http.GET
@@ -55,6 +56,13 @@ interface TmdbApi {
         @Query("api_key") apiKey: String
     ): TvShowDetails
 
+    @GET("tv/{tv_id}/season/{season_number}")
+    suspend fun getSeasonDetails(
+        @Path("tv_id") tvId: Int,
+        @Path("season_number") seasonNumber: Int,
+        @Query("api_key") apiKey: String
+    ): SeasonDetails
+
     @GET("movie/{movie_id}/credits")
     suspend fun getMovieCredits(
         @Path("movie_id") movieId: Int,
@@ -66,4 +74,16 @@ interface TmdbApi {
         @Path("tv_id") tvId: Int,
         @Query("api_key") apiKey: String
     ): CreditResponse
+
+    @GET("movie/{movie_id}/recommendations")
+    suspend fun getMovieRecommendations(
+        @Path("movie_id") movieId: Int,
+        @Query("api_key") apiKey: String
+    ): MovieResponse
+
+    @GET("tv/{tv_id}/recommendations")
+    suspend fun getTvShowRecommendations(
+        @Path("tv_id") tvId: Int,
+        @Query("api_key") apiKey: String
+    ): TvShowResponse
 }

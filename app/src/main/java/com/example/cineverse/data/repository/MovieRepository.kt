@@ -32,9 +32,18 @@ class MovieRepository {
     suspend fun getTvShowDetails(tvId: Int) =
         api.getTvShowDetails(tvId, apiKey)
 
+    suspend fun getSeasonDetails(tvId: Int, seasonNumber: Int) =
+        api.getSeasonDetails(tvId, seasonNumber, apiKey)
+
     suspend fun getMovieCredits(movieId: Int) =
         api.getMovieCredits(movieId, apiKey)
 
     suspend fun getTvShowCredits(tvId: Int) =
         api.getTvShowCredits(tvId, apiKey)
+
+    suspend fun getMovieRecommendations(movieId: Int) =
+        api.getMovieRecommendations(movieId, apiKey)
+
+    suspend fun getTvShowRecommendations(tvId: Int) =
+        api.getTvShowRecommendations(tvId, apiKey)
 }
