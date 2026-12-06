@@ -19,10 +19,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.cineverse.data.model.Movie
+import com.example.cineverse.data.model.MovieResponse
 import com.example.cineverse.data.model.TvShow
+import com.example.cineverse.data.model.TvShowResponse
 import com.example.cineverse.data.repository.MovieRepository
+import com.example.cineverse.data.util.Result
 import com.example.cineverse.player.PlayerActivity
 import com.example.cineverse.ui.theme.CINEVERSETheme
+import kotlinx.coroutines.withTimeoutOrNull
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,6 +49,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+data class DataBundle(
+    val trending: MovieResponse,
+    val popular: MovieResponse,
+    val popularTv: TvShowResponse,
+    val airingTv: TvShowResponse
+)
+
 @Composable
 fun HomeScreen(onPlayClick: () -> Unit) {
     val repository = remember { MovieRepository() }
@@ -55,18 +66,61 @@ fun HomeScreen(onPlayClick: () -> Unit) {
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(true) }
 
+    fun loadSampleDemoData() {
+        trendingMovies = listOf(
+            Movie(1, "The Dark Knight", "Action thriller masterpiece", null, null, 9.0, "2008-07-18"),
+            Movie(2, "Inception", "Sci-Fi dream heist", null, null, 8.8, "2010-07-16"),
+            Movie(3, "Interstellar", "Space exploration epic", null, null, 8.7, "2014-11-07")
+        )
+        popularMovies = trendingMovies
+        popularTvShows = listOf(
+            TvShow(1, "Breaking Bad", "Chemistry teacher turns kingpin", null, null, 9.5, "2008-01-20"),
+            TvShow(2, "Stranger Things", "Sci-Fi mystery adventure", null, null, 8.7, "2016-07-15")
+        )
+        airingTodayTv = popularTvShows
+    }
+
     LaunchedEffect(Unit) {
         try {
             if (BuildConfig.TMDB_API_KEY.isBlank()) {
                 errorMessage = "TMDB API key is missing. Check local.properties."
+                loadSampleDemoData()
             } else {
-                trendingMovies = repository.getTrendingMovies().results
-                popularMovies = repository.getPopularMovies().results
-                popularTvShows = repository.getPopularTvShows().results
-                airingTodayTv = repository.getAiringTodayTvShows().results
+                val result = withTimeoutOrNull(4000L) {
+                    repository.safeApiCall {
+                        DataBundle(
+                            trending = repository.getTrendingMovies(),
+                            popular = repository.getPopularMovies(),
+                            popularTv = repository.getPopularTvShows(),
+                            airingTv = repository.getAiringTodayTvShows()
+                        )
+                    }
+                }
+
+                when (result) {
+                    is Result.Success -> {
+                        val data = result.data
+                        trendingMovies = data.trending.results
+                        popularMovies = data.popular.results
+                        popularTvShows = data.popularTv.results
+                        airingTodayTv = data.airingTv.results
+                    }
+                    is Result.Error -> {
+                        errorMessage = "${result.message} Showing sample demo content."
+                        loadSampleDemoData()
+                    }
+                    Result.Loading -> {
+                        // Loading state
+                    }
+                    null -> {
+                        errorMessage = "Network timeout (offline mode). Showing sample demo content."
+                        loadSampleDemoData()
+                    }
+                }
             }
         } catch (e: Exception) {
-            errorMessage = "Error loading data: ${e.message}"
+            errorMessage = "Error: ${e.localizedMessage}. Showing sample demo content."
+            loadSampleDemoData()
         } finally {
             isLoading = false
         }
@@ -111,7 +165,7 @@ fun HomeScreen(onPlayClick: () -> Unit) {
         }
 
         errorMessage?.let { error ->
-            Text(text = error, color = Color.Red, fontSize = 16.sp)
+            Text(text = error, color = Color.Yellow, fontSize = 14.sp, modifier = Modifier.padding(bottom = 8.dp))
         }
 
         if (trendingMovies.isNotEmpty()) {

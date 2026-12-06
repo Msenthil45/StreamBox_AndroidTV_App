@@ -76,8 +76,10 @@ dependencies {
 
     // Material Components
     implementation("com.google.android.material:material:1.12.0")
+    // Retrofit & OkHttp & Gson
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     // Coil for Image Loading in Compose
     implementation("io.coil-kt:coil-compose:2.7.0")
