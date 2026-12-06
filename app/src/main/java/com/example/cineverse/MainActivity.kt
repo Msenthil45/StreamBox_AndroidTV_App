@@ -3,14 +3,25 @@ package com.example.cineverse
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.example.cineverse.data.model.Movie
+import com.example.cineverse.data.model.TvShow
 import com.example.cineverse.data.repository.MovieRepository
+import com.example.cineverse.player.PlayerActivity
 import com.example.cineverse.ui.theme.CINEVERSETheme
 
 class MainActivity : ComponentActivity() {
@@ -19,9 +30,14 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CINEVERSETheme {
-                Scaffold { innerPadding ->
-                    TmdbTestScreen(
-                        modifier = Modifier.padding(innerPadding)
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = Color(0xFF121212) // Enforce Dark Mode
+                ) {
+                    HomeScreen(
+                        onPlayClick = {
+                            startActivity(PlayerActivity.createIntent(this))
+                        }
                     )
                 }
             }
@@ -30,36 +46,162 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun TmdbTestScreen(modifier: Modifier = Modifier) {
+fun HomeScreen(onPlayClick: () -> Unit) {
     val repository = remember { MovieRepository() }
-    var message by remember { mutableStateOf("Loading movies...") }
-    var movieTitles by remember { mutableStateOf<List<String>>(emptyList()) }
+    var trendingMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
+    var popularMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
+    var popularTvShows by remember { mutableStateOf<List<TvShow>>(emptyList()) }
+    var airingTodayTv by remember { mutableStateOf<List<TvShow>>(emptyList()) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var isLoading by remember { mutableStateOf(true) }
 
     LaunchedEffect(Unit) {
         try {
             if (BuildConfig.TMDB_API_KEY.isBlank()) {
-                message = "TMDB API key is missing. Check local.properties."
+                errorMessage = "TMDB API key is missing. Check local.properties."
             } else {
-                val response = repository.getTrendingMovies()
-
-                movieTitles = response.results.mapNotNull { it.title }
-                message = "TMDB API connected successfully!"
+                trendingMovies = repository.getTrendingMovies().results
+                popularMovies = repository.getPopularMovies().results
+                popularTvShows = repository.getPopularTvShows().results
+                airingTodayTv = repository.getAiringTodayTvShows().results
             }
         } catch (e: Exception) {
-            message = "API Error: ${e.message}"
+            errorMessage = "Error loading data: ${e.message}"
+        } finally {
+            isLoading = false
         }
     }
 
-    Column(modifier = modifier) {
-        Text(text = "CINEVERSE - TMDB API Test")
-        Text(text = message)
-
-        if (message == "Loading movies...") {
-            CircularProgressIndicator()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp)
+    ) {
+        // App Header & Default Player Test Button
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "CINEVERSE (StreamBox TV)",
+                color = Color.White,
+                fontSize = 24.sp
+            )
+            Button(
+                onClick = onPlayClick,
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+            ) {
+                Text("Play Sample Video", color = Color.White)
+            }
         }
 
-        movieTitles.forEach { title ->
-            Text(text = title)
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = Color.Red)
+            }
+        }
+
+        errorMessage?.let { error ->
+            Text(text = error, color = Color.Red, fontSize = 16.sp)
+        }
+
+        if (trendingMovies.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            ContentRow(
+                title = "Trending Movies",
+                items = trendingMovies.map { it.title to it.posterPath },
+                onPlayClick
+            )
+        }
+
+        if (popularMovies.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            ContentRow(
+                title = "Popular Movies",
+                items = popularMovies.map { it.title to it.posterPath },
+                onPlayClick
+            )
+        }
+
+        if (popularTvShows.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            ContentRow(
+                title = "Popular TV Shows",
+                items = popularTvShows.map { it.name to it.posterPath },
+                onPlayClick
+            )
+        }
+
+        if (airingTodayTv.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            ContentRow(
+                title = "Airing Today TV Shows",
+                items = airingTodayTv.map { it.name to it.posterPath },
+                onPlayClick
+            )
+        }
+    }
+}
+
+@Composable
+fun ContentRow(
+    title: String,
+    items: List<Pair<String?, String?>>,
+    onPlayClick: () -> Unit
+) {
+    Column {
+        Text(
+            text = title,
+            color = Color.White,
+            fontSize = 18.sp,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(items) { (name, posterPath) ->
+                Card(
+                    modifier = Modifier
+                        .width(130.dp)
+                        .height(190.dp)
+                        .clickable { onPlayClick() },
+                    colors = CardDefaults.cardColors(containerColor = Color.DarkGray)
+                ) {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        val imageUrl = "https://image.tmdb.org/t/p/w500$posterPath"
+                        AsyncImage(
+                            model = imageUrl,
+                            contentDescription = name,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(150.dp),
+                            contentScale = ContentScale.Crop
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(4.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = name ?: "Unknown",
+                                color = Color.White,
+                                fontSize = 12.sp,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
