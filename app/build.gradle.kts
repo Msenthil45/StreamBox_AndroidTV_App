@@ -81,6 +81,9 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
+    // Navigation Compose
+    implementation("androidx.navigation:navigation-compose:2.8.5")
+
     // Coil for Image Loading in Compose
     implementation("io.coil-kt:coil-compose:2.7.0")
 
