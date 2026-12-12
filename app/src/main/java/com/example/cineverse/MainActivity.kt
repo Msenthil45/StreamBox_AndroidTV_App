@@ -61,8 +61,12 @@ class MainActivity : ComponentActivity() {
 
 data class MobileDataBundle(
     val trending: MovieResponse,
+    val trendingWeek: MovieResponse,
     val popular: MovieResponse,
+    val topRated: MovieResponse,
+    val upcoming: MovieResponse,
     val popularTv: TvShowResponse,
+    val topRatedTv: TvShowResponse,
     val airingTv: TvShowResponse
 )
 
@@ -75,8 +79,12 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
     val repository = remember { MovieRepository() }
     var selectedTab by remember { mutableStateOf("Home") }
     var trendingMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
+    var trendingWeekMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
     var popularMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
+    var topRatedMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
+    var upcomingMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
     var popularTvShows by remember { mutableStateOf<List<TvShow>>(emptyList()) }
+    var topRatedTvShows by remember { mutableStateOf<List<TvShow>>(emptyList()) }
     var airingTodayTv by remember { mutableStateOf<List<TvShow>>(emptyList()) }
     var searchQuery by remember { mutableStateOf("") }
     var searchResults by remember { mutableStateOf<List<Movie>>(emptyList()) }
@@ -91,22 +99,30 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
             Movie(2, "Inception", "A thief who steals corporate secrets through dream-sharing technology.", null, null, 8.8, "2010-07-16"),
             Movie(3, "Interstellar", "A team of explorers travel through a wormhole in space to ensure humanity's survival.", null, null, 8.7, "2014-11-07")
         )
+        trendingWeekMovies = trendingMovies
         popularMovies = trendingMovies
+        topRatedMovies = trendingMovies
+        upcomingMovies = trendingMovies
         popularTvShows = listOf(
             TvShow(1, "Breaking Bad", "A chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing drugs.", null, null, 9.5, "2008-01-20"),
             TvShow(2, "Stranger Things", "When a young boy vanishes, a small town uncovers a mystery involving secret experiments.", null, null, 8.7, "2016-07-15")
         )
+        topRatedTvShows = popularTvShows
         airingTodayTv = popularTvShows
     }
 
     LaunchedEffect(Unit) {
         try {
-            val result = withTimeoutOrNull(4000L) {
+            val result = withTimeoutOrNull(5000L) {
                 repository.safeApiCall {
                     MobileDataBundle(
                         trending = repository.getTrendingMovies(),
+                        trendingWeek = repository.getTrendingMoviesWeek(),
                         popular = repository.getPopularMovies(),
+                        topRated = repository.getTopRatedMovies(),
+                        upcoming = repository.getUpcomingMovies(),
                         popularTv = repository.getPopularTvShows(),
+                        topRatedTv = repository.getTopRatedTvShows(),
                         airingTv = repository.getAiringTodayTvShows()
                     )
                 }
@@ -115,8 +131,12 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                 is Result.Success -> {
                     val data = result.data
                     trendingMovies = data.trending.results
+                    trendingWeekMovies = data.trendingWeek.results
                     popularMovies = data.popular.results
+                    topRatedMovies = data.topRated.results
+                    upcomingMovies = data.upcoming.results
                     popularTvShows = data.popularTv.results
+                    topRatedTvShows = data.topRatedTv.results
                     airingTodayTv = data.airingTv.results
                 }
                 else -> {
@@ -302,17 +322,33 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                         if (trendingMovies.isNotEmpty()) {
                             ContentRow(title = "🔥 Trending Today", movies = trendingMovies, onMovieClick = { selectedMovie = it })
                         }
+                        if (trendingWeekMovies.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(24.dp))
+                            ContentRow(title = "📈 Trending This Week", movies = trendingWeekMovies, onMovieClick = { selectedMovie = it })
+                        }
                         if (popularMovies.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(24.dp))
                             ContentRow(title = "🎬 Popular Movies", movies = popularMovies, onMovieClick = { selectedMovie = it })
+                        }
+                        if (topRatedMovies.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(24.dp))
+                            ContentRow(title = "🏆 Top Rated Movies", movies = topRatedMovies, onMovieClick = { selectedMovie = it })
+                        }
+                        if (upcomingMovies.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(24.dp))
+                            ContentRow(title = "🚀 Upcoming Movies", movies = upcomingMovies, onMovieClick = { selectedMovie = it })
                         }
                         if (popularTvShows.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(24.dp))
                             TvContentRow(title = "📺 Popular TV Shows", shows = popularTvShows)
                         }
+                        if (topRatedTvShows.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(24.dp))
+                            TvContentRow(title = "⭐ Top Rated TV Shows", shows = topRatedTvShows)
+                        }
                         if (airingTodayTv.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(24.dp))
-                            TvContentRow(title = "📡 Airing Today", shows = airingTodayTv)
+                            TvContentRow(title = "📡 Airing Today TV Shows", shows = airingTodayTv)
                         }
                         Spacer(modifier = Modifier.height(40.dp))
                     }
@@ -323,15 +359,16 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                             .fillMaxSize()
                             .padding(20.dp)
                     ) {
-                        Text("Explore Movies", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                        Text("All Movies Catalog", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(16.dp))
+                        val allMovies = (trendingMovies + popularMovies + topRatedMovies + upcomingMovies).distinctBy { it.id }
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(2),
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(popularMovies) { movie ->
+                            items(allMovies) { movie ->
                                 MovieGridItem(movie = movie, onClick = { selectedMovie = movie })
                             }
                         }
@@ -343,15 +380,16 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                             .fillMaxSize()
                             .padding(20.dp)
                     ) {
-                        Text("Explore TV Shows", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                        Text("All TV Shows Catalog", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(16.dp))
+                        val allShows = (popularTvShows + topRatedTvShows + airingTodayTv).distinctBy { it.id }
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(2),
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(popularTvShows) { show ->
+                            items(allShows) { show ->
                                 TvGridItem(show = show)
                             }
                         }
@@ -392,7 +430,7 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                         } else if (searchQuery.isNotBlank()) {
                             Text("No results found for '$searchQuery'.", color = Color.LightGray, fontSize = 15.sp)
                         } else {
-                            Text("Type a movie title to search...", color = Color.Gray, fontSize = 15.sp)
+                            Text("Type a movie title to search across all collections...", color = Color.Gray, fontSize = 15.sp)
                         }
                     }
                 }

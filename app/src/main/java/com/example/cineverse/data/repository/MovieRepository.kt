@@ -12,8 +12,12 @@ class MovieRepository {
     private val apiKey = BuildConfig.TMDB_API_KEY
 
     suspend fun getTrendingMovies() = api.getTrendingMovies(apiKey)
+    suspend fun getTrendingMoviesWeek() = api.getTrendingMoviesWeek(apiKey)
     suspend fun getPopularMovies() = api.getPopularMovies(apiKey)
+    suspend fun getTopRatedMovies() = api.getTopRatedMovies(apiKey)
+    suspend fun getUpcomingMovies() = api.getUpcomingMovies(apiKey)
     suspend fun getPopularTvShows() = api.getPopularTvShows(apiKey)
+    suspend fun getTopRatedTvShows() = api.getTopRatedTvShows(apiKey)
     suspend fun getAiringTodayTvShows() = api.getAiringTodayTvShows(apiKey)
     suspend fun searchMovies(query: String) = api.searchMovies(apiKey, query)
     suspend fun searchTvShows(query: String) = api.searchTvShows(apiKey, query)
