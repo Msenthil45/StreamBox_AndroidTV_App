@@ -2,6 +2,7 @@ package com.example.cineverse.auth
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -10,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,7 +34,7 @@ class LoginActivity : ComponentActivity() {
             CINEVERSETheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = Color(0xFF0F171E) // Amazon Prime dark blue background
+                    color = Color(0xFF0F171E) // Prime Blue-Black background
                 ) {
                     LoginScreen(
                         onLoginSuccess = { username ->
@@ -50,11 +52,13 @@ class LoginActivity : ComponentActivity() {
 
 @Composable
 fun LoginScreen(onLoginSuccess: (String) -> Unit) {
-    var step by remember { mutableStateOf(1) } // 1: Phone, 2: OTP, 3: Username
+    val context = LocalContext.current
+    var step by remember { mutableStateOf(1) } // 1: Phone/Email, 2: OTP, 3: Username
     var phone by remember { mutableStateOf("") }
     var otp by remember { mutableStateOf("") }
-    var username by remember { mutableStateOf("Prime Member") }
+    var username by remember { mutableStateOf("StreamBox User") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var successMessage by remember { mutableStateOf<String?>(null) }
 
     Box(
         modifier = Modifier
@@ -63,21 +67,38 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Column(
-            modifier = Modifier.width(400.dp),
+            modifier = Modifier.width(420.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            // Red and Blue Streaming Branding Header
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "STREAM",
+                    color = Color(0xFFE50914), // Streaming Red
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "BOX",
+                    color = Color(0xFF00A8E1), // Prime Blue
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
             Text(
-                text = "prime video",
-                color = Color(0xFF00A8E1), // Amazon Prime blue
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold
+                text = "TV Streaming & VOD",
+                color = Color.LightGray,
+                fontSize = 12.sp
             )
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
             when (step) {
                 1 -> {
-                    Text(text = "Sign in to your account", color = Color.White, fontSize = 18.sp)
+                    Text(text = "Sign in with Mobile or Email", color = Color.White, fontSize = 18.sp)
                     Spacer(modifier = Modifier.height(16.dp))
                     OutlinedTextField(
                         value = phone,
@@ -97,6 +118,8 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
                             if (phone.isNotBlank()) {
                                 step = 2
                                 errorMessage = null
+                                successMessage = "OTP sent successfully to $phone! (Test OTP: 1234)"
+                                Toast.makeText(context, "OTP Sent: 1234", Toast.LENGTH_LONG).show()
                             } else {
                                 errorMessage = "Please enter your mobile number or email"
                             }
@@ -104,48 +127,76 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A8E1))
                     ) {
-                        Text("Continue (Send OTP)", color = Color.White)
+                        Text("Continue (Send OTP)", color = Color.White, fontSize = 16.sp)
                     }
                 }
                 2 -> {
-                    Text(text = "Verification OTP Sent to $phone", color = Color.White, fontSize = 16.sp)
-                    Text(text = "(Hint: Enter 1234)", color = Color.LightGray, fontSize = 12.sp)
+                    Text(text = "Enter Verification OTP", color = Color.White, fontSize = 18.sp)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    successMessage?.let {
+                        Text(text = it, color = Color(0xFF00A8E1), fontSize = 14.sp)
+                    }
                     Spacer(modifier = Modifier.height(16.dp))
                     OutlinedTextField(
                         value = otp,
                         onValueChange = { otp = it },
-                        label = { Text("Enter 4-digit OTP") },
-                        modifier = Modifier.fillMaxWidth()
+                        label = { Text("Enter 4-digit OTP (e.g. 1234)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color(0xFFE50914),
+                            unfocusedBorderColor = Color.Gray
+                        )
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    Button(
-                        onClick = {
-                            if (otp.isNotBlank()) {
-                                step = 3
-                                errorMessage = null
-                            } else {
-                                errorMessage = "Please enter OTP"
-                            }
-                        },
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A8E1))
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("Verify OTP", color = Color.White)
+                        OutlinedButton(
+                            onClick = {
+                                step = 1
+                                otp = ""
+                            },
+                            modifier = Modifier.weight(1.0f)
+                        ) {
+                            Text("Back", color = Color.White)
+                        }
+                        Button(
+                            onClick = {
+                                if (otp == "1234" || otp.length == 4) {
+                                    step = 3
+                                    errorMessage = null
+                                    successMessage = null
+                                    Toast.makeText(context, "OTP Verified Successfully!", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    errorMessage = "Invalid OTP. Please enter 1234"
+                                }
+                            },
+                            modifier = Modifier.weight(1.0f),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE50914))
+                        ) {
+                            Text("Verify OTP", color = Color.White, fontSize = 16.sp)
+                        }
                     }
                 }
                 3 -> {
-                    Text(text = "Welcome! Choose your Profile Name", color = Color.White, fontSize = 18.sp)
+                    Text(text = "Setup Your Profile Name", color = Color.White, fontSize = 18.sp)
                     Spacer(modifier = Modifier.height(16.dp))
                     OutlinedTextField(
                         value = username,
                         onValueChange = { username = it },
                         label = { Text("Username / Profile Name") },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color(0xFF00A8E1),
+                            unfocusedBorderColor = Color.Gray
+                        )
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(
                         onClick = {
                             if (username.isNotBlank()) {
+                                Toast.makeText(context, "Welcome $username!", Toast.LENGTH_SHORT).show()
                                 onLoginSuccess(username)
                             } else {
                                 errorMessage = "Please enter a profile name"
@@ -154,14 +205,14 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A8E1))
                     ) {
-                        Text("Start Watching", color = Color.White)
+                        Text("Start Watching", color = Color.White, fontSize = 16.sp)
                     }
                 }
             }
 
             errorMessage?.let { error ->
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(text = error, color = Color.Red, fontSize = 14.sp)
+                Text(text = error, color = Color(0xFFE50914), fontSize = 14.sp)
             }
         }
     }

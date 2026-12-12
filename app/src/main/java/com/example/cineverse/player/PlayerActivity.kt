@@ -43,6 +43,11 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        exoPlayer?.pause()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         exoPlayer?.release()
@@ -73,6 +78,7 @@ fun PlayerScreen(player: ExoPlayer, onBackClick: () -> Unit) {
                 PlayerView(context).apply {
                     this.player = player
                     useController = true
+                    keepScreenOn = true
                 }
             },
             modifier = Modifier.fillMaxSize()
@@ -81,11 +87,11 @@ fun PlayerScreen(player: ExoPlayer, onBackClick: () -> Unit) {
         Button(
             onClick = onBackClick,
             modifier = Modifier
-                .padding(16.dp)
+                .padding(24.dp)
                 .align(Alignment.TopStart),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray)
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE50914)) // Streaming Red
         ) {
-            Text("Back", color = Color.White)
+            Text("← Back", color = Color.White)
         }
     }
 }
