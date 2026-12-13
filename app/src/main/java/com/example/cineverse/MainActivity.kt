@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.cineverse.data.local.LocalDatabaseManager
+import com.example.cineverse.data.local.ViewingHistoryItem
 import com.example.cineverse.data.local.WatchlistItem
 import com.example.cineverse.data.model.Movie
 import com.example.cineverse.data.model.MovieResponse
@@ -50,8 +51,8 @@ class MainActivity : ComponentActivity() {
                     color = Color(0xFF0F171E) // Amazon Prime Mobile Dark Blue Background
                 ) {
                     CineversePrimeApp(
-                        onPlayClick = {
-                            startActivity(PlayerActivity.createIntent(this))
+                        onPlayClick = { movieId, title, poster ->
+                            startActivity(PlayerActivity.createIntent(this, tmdbId = movieId, title = title, posterPath = poster))
                         }
                     )
                 }
@@ -70,7 +71,7 @@ data class MobileDataBundle(
 )
 
 @Composable
-fun CineversePrimeApp(onPlayClick: () -> Unit) {
+fun CineversePrimeApp(onPlayClick: (Int, String, String?) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val dbManager = remember { LocalDatabaseManager(context) }
     val sessionManager = remember { UserSessionManager(context) }
@@ -85,6 +86,7 @@ fun CineversePrimeApp(onPlayClick: () -> Unit) {
     var popularTvShows by remember { mutableStateOf<List<TvShow>>(emptyList()) }
     var airingTodayTv by remember { mutableStateOf<List<TvShow>>(emptyList()) }
     var languageMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
+    var viewingHistory by remember { mutableStateOf<List<ViewingHistoryItem>>(dbManager.getHistory(activeProfileId)) }
 
     var userLang by remember { mutableStateOf(sessionManager.preferredLanguage) }
     var userLangName by remember { mutableStateOf(sessionManager.preferredLanguageName) }
@@ -178,7 +180,6 @@ fun CineversePrimeApp(onPlayClick: () -> Unit) {
     Scaffold(
         containerColor = Color(0xFF0F171E), // Prime Dark Blue
         topBar = {
-            // Amazon Prime Video Mobile Top Navigation Bar
             Surface(
                 color = Color(0xFF0F171E),
                 tonalElevation = 4.dp
@@ -207,7 +208,6 @@ fun CineversePrimeApp(onPlayClick: () -> Unit) {
                         }
                     }
 
-                    // Horizontal Category Navigation Pills (Home, Movies, TV Shows, Sports, Live TV)
                     val topNavTabs = listOf("Home", "Movies", "TV Shows", "Sports", "Live TV")
                     LazyRow(
                         modifier = Modifier
@@ -232,7 +232,6 @@ fun CineversePrimeApp(onPlayClick: () -> Unit) {
             }
         },
         bottomBar = {
-            // Bottom Navigation Bar
             NavigationBar(
                 containerColor = Color(0xFF0F171E),
                 tonalElevation = 8.dp
@@ -271,7 +270,7 @@ fun CineversePrimeApp(onPlayClick: () -> Unit) {
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                     ) {
-                        // Amazon Prime Style Hero Banner
+                        // Featured Hero Banner
                         val featured = trendingMovies.firstOrNull()
                         if (featured != null) {
                             Box(
@@ -286,7 +285,6 @@ fun CineversePrimeApp(onPlayClick: () -> Unit) {
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
                                 )
-                                // Gradient Vignette
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -326,9 +324,8 @@ fun CineversePrimeApp(onPlayClick: () -> Unit) {
                                     )
                                     Spacer(modifier = Modifier.height(12.dp))
 
-                                    // Prime Style Play S2 E1 Button
                                     Button(
-                                        onClick = onPlayClick,
+                                        onClick = { onPlayClick(featured.id, featured.title ?: "Movie", featured.posterPath) },
                                         modifier = Modifier.fillMaxWidth(),
                                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFFFFF)),
                                         shape = RoundedCornerShape(8.dp)
@@ -365,22 +362,6 @@ fun CineversePrimeApp(onPlayClick: () -> Unit) {
                                             Text(if (watchlist.any { it.tmdbId == featured.id }) "✓ Watchlist" else "+ Watchlist")
                                         }
                                     }
-
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    // Carousel Indicator Dots
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        repeat(5) { index ->
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(if (index == 0) 8.dp else 6.dp)
-                                                    .clip(RoundedCornerShape(50))
-                                                    .background(if (index == 0) Color.White else Color.Gray)
-                                            )
-                                        }
-                                    }
                                 }
                             }
                         }
@@ -392,7 +373,25 @@ fun CineversePrimeApp(onPlayClick: () -> Unit) {
                             Spacer(modifier = Modifier.height(8.dp))
                         }
 
-                        // Prime Widescreen Thumbnail Rows
+                        // Continue Watching Row
+                        if (viewingHistory.isNotEmpty()) {
+                            ContinueWatchingRow(
+                                title = "▶ Continue Watching",
+                                historyItems = viewingHistory,
+                                onItemClick = { item ->
+                                    val intent = PlayerActivity.createIntent(
+                                        context = context,
+                                        tmdbId = item.tmdbId,
+                                        title = item.title,
+                                        posterPath = item.posterPath,
+                                        startPositionMs = item.progressMs
+                                    )
+                                    context.startActivity(intent)
+                                }
+                            )
+                            Spacer(modifier = Modifier.height(20.dp))
+                        }
+
                         if (languageMovies.isNotEmpty()) {
                             WidescreenContentRow(title = "Prime $userLangName Movies", movies = languageMovies, onMovieClick = { selectedMovie = it })
                             Spacer(modifier = Modifier.height(20.dp))
@@ -604,7 +603,7 @@ fun CineversePrimeApp(onPlayClick: () -> Unit) {
                     Button(
                         onClick = {
                             selectedMovie = null
-                            onPlayClick()
+                            onPlayClick(movie.id, movie.title ?: "Movie", movie.posterPath)
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A8E1)),
                         shape = RoundedCornerShape(8.dp)
@@ -626,6 +625,90 @@ fun CineversePrimeApp(onPlayClick: () -> Unit) {
                     }
                 }
             )
+        }
+    }
+}
+
+// Continue Watching Row with Progress Bar
+@Composable
+fun ContinueWatchingRow(
+    title: String,
+    historyItems: List<ViewingHistoryItem>,
+    onItemClick: (ViewingHistoryItem) -> Unit
+) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        Text(
+            text = title,
+            color = Color.White,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 10.dp)
+        )
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(historyItems) { item ->
+                Card(
+                    modifier = Modifier
+                        .width(220.dp)
+                        .height(130.dp)
+                        .clickable { onItemClick(item) },
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2230)),
+                    shape = RoundedCornerShape(8.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        val imageUrl = "https://image.tmdb.org/t/p/w500${item.posterPath}"
+                        AsyncImage(
+                            model = imageUrl,
+                            contentDescription = item.title,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))))
+                                .padding(8.dp),
+                            contentAlignment = Alignment.BottomStart
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = item.title,
+                                        color = Color.White,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        text = "▶ Resume",
+                                        color = Color(0xFF00A8E1),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                val progress = (item.progressMs.toFloat() / item.durationMs.coerceAtLeast(1L)).coerceIn(0f, 1f)
+                                LinearProgressIndicator(
+                                    progress = { progress },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(4.dp)
+                                        .clip(RoundedCornerShape(2.dp)),
+                                    color = Color(0xFF00A8E1),
+                                    trackColor = Color.Gray
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
