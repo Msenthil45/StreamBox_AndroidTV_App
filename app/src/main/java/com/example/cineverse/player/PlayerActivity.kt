@@ -43,6 +43,7 @@ class PlayerActivity : ComponentActivity() {
                 seekTo(startPosition)
             }
             playWhenReady = true
+            play()
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -83,6 +84,11 @@ class PlayerActivity : ComponentActivity() {
                 )
             )
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        exoPlayer?.play()
     }
 
     override fun onPause() {
