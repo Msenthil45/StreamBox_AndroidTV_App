@@ -8,12 +8,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.OnBackPressedCallback
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
@@ -121,6 +124,9 @@ class PlayerActivity : ComponentActivity() {
 
 @Composable
 fun PlayerScreen(player: ExoPlayer, onBackClick: () -> Unit) {
+    var playbackSpeed by remember { mutableStateOf(1.0f) }
+    var showSettingsDialog by remember { mutableStateOf(false) }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -137,14 +143,83 @@ fun PlayerScreen(player: ExoPlayer, onBackClick: () -> Unit) {
             modifier = Modifier.fillMaxSize()
         )
 
-        Button(
-            onClick = onBackClick,
+        // Top Control Bar with Back and Settings buttons
+        Row(
             modifier = Modifier
-                .padding(24.dp)
-                .align(Alignment.TopStart),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE50914)) // Streaming Red
+                .fillMaxWidth()
+                .padding(20.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("← Back", color = Color.White)
+            Button(
+                onClick = onBackClick,
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE50914)), // Streaming Red
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Text("← Back", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+
+            Button(
+                onClick = { showSettingsDialog = true },
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF141925).copy(alpha = 0.8f)),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Text("⚙️ Quality & Speed", color = Color(0xFF65CFFF), fontWeight = FontWeight.Bold)
+            }
+        }
+
+        if (showSettingsDialog) {
+            AlertDialog(
+                onDismissRequest = { showSettingsDialog = false },
+                containerColor = Color(0xFF141925),
+                title = { Text("Player Settings", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Playback Speed", color = Color(0xFF65CFFF), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        val speeds = listOf(0.5f, 1.0f, 1.25f, 1.5f, 2.0f)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            speeds.forEach { speed ->
+                                Button(
+                                    onClick = {
+                                        playbackSpeed = speed
+                                        player.setPlaybackSpeed(speed)
+                                    },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (playbackSpeed == speed) Color(0xFFE5093F) else Color(0xFF1B2230)
+                                    ),
+                                    shape = RoundedCornerShape(6.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                ) {
+                                    Text("${speed}x", color = Color.White, fontSize = 13.sp)
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text("Video Quality Profile", color = Color(0xFF65CFFF), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        val qualities = listOf("1080p Full HD (Adaptive)", "720p HD", "480p SD")
+                        qualities.forEach { q ->
+                            OutlinedButton(
+                                onClick = { showSettingsDialog = false },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(q)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = { showSettingsDialog = false },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A8E1)),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text("Close", color = Color.White, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
         }
     }
 }
