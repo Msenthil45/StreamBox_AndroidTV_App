@@ -34,6 +34,7 @@ import com.example.cineverse.data.model.TvShow
 import com.example.cineverse.data.model.TvShowResponse
 import com.example.cineverse.data.repository.MovieRepository
 import com.example.cineverse.data.util.Result
+import com.example.cineverse.data.util.UserSessionManager
 import com.example.cineverse.player.PlayerActivity
 import com.example.cineverse.ui.theme.CINEVERSETheme
 import kotlinx.coroutines.withTimeoutOrNull
@@ -61,12 +62,10 @@ class MainActivity : ComponentActivity() {
 
 data class MobileDataBundle(
     val trending: MovieResponse,
-    val trendingWeek: MovieResponse,
     val popular: MovieResponse,
     val topRated: MovieResponse,
     val upcoming: MovieResponse,
     val popularTv: TvShowResponse,
-    val topRatedTv: TvShowResponse,
     val airingTv: TvShowResponse
 )
 
@@ -74,18 +73,23 @@ data class MobileDataBundle(
 fun CineverseMobileApp(onPlayClick: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val dbManager = remember { LocalDatabaseManager(context) }
+    val sessionManager = remember { UserSessionManager(context) }
     val activeProfileId = remember { dbManager.getActiveProfileId() }
 
     val repository = remember { MovieRepository() }
     var selectedTab by remember { mutableStateOf("Home") }
     var trendingMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
-    var trendingWeekMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
     var popularMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
     var topRatedMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
     var upcomingMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
     var popularTvShows by remember { mutableStateOf<List<TvShow>>(emptyList()) }
-    var topRatedTvShows by remember { mutableStateOf<List<TvShow>>(emptyList()) }
     var airingTodayTv by remember { mutableStateOf<List<TvShow>>(emptyList()) }
+    var languageMovies by remember { mutableStateOf<List<Movie>>(emptyList()) }
+
+    var userLang by remember { mutableStateOf(sessionManager.preferredLanguage) }
+    var userLangName by remember { mutableStateOf(sessionManager.preferredLanguageName) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+
     var searchQuery by remember { mutableStateOf("") }
     var searchResults by remember { mutableStateOf<List<Movie>>(emptyList()) }
     var selectedMovie by remember { mutableStateOf<Movie?>(null) }
@@ -99,7 +103,6 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
             Movie(2, "Inception", "A thief who steals corporate secrets through dream-sharing technology.", null, null, 8.8, "2010-07-16"),
             Movie(3, "Interstellar", "A team of explorers travel through a wormhole in space to ensure humanity's survival.", null, null, 8.7, "2014-11-07")
         )
-        trendingWeekMovies = trendingMovies
         popularMovies = trendingMovies
         topRatedMovies = trendingMovies
         upcomingMovies = trendingMovies
@@ -107,42 +110,49 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
             TvShow(1, "Breaking Bad", "A chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing drugs.", null, null, 9.5, "2008-01-20"),
             TvShow(2, "Stranger Things", "When a young boy vanishes, a small town uncovers a mystery involving secret experiments.", null, null, 8.7, "2016-07-15")
         )
-        topRatedTvShows = popularTvShows
         airingTodayTv = popularTvShows
+        languageMovies = trendingMovies
     }
 
-    LaunchedEffect(Unit) {
+    // Load data based on user language preference
+    LaunchedEffect(userLang) {
         try {
             val result = withTimeoutOrNull(5000L) {
                 repository.safeApiCall {
                     MobileDataBundle(
                         trending = repository.getTrendingMovies(),
-                        trendingWeek = repository.getTrendingMoviesWeek(),
                         popular = repository.getPopularMovies(),
                         topRated = repository.getTopRatedMovies(),
                         upcoming = repository.getUpcomingMovies(),
                         popularTv = repository.getPopularTvShows(),
-                        topRatedTv = repository.getTopRatedTvShows(),
                         airingTv = repository.getAiringTodayTvShows()
                     )
                 }
             }
+            val langResult = withTimeoutOrNull(4000L) {
+                repository.discoverMoviesByLanguage(userLang)
+            }
+
             when (result) {
                 is Result.Success -> {
                     val data = result.data
                     trendingMovies = data.trending.results
-                    trendingWeekMovies = data.trendingWeek.results
                     popularMovies = data.popular.results
                     topRatedMovies = data.topRated.results
                     upcomingMovies = data.upcoming.results
                     popularTvShows = data.popularTv.results
-                    topRatedTvShows = data.topRatedTv.results
                     airingTodayTv = data.airingTv.results
                 }
                 else -> {
                     loadSampleDemoData()
                     errorMessage = "Offline Mode: Showing premium demo content."
                 }
+            }
+
+            if (langResult != null && langResult.results.isNotEmpty()) {
+                languageMovies = langResult.results
+            } else {
+                languageMovies = trendingMovies
             }
         } catch (_: Exception) {
             loadSampleDemoData()
@@ -168,6 +178,36 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
 
     Scaffold(
         containerColor = Color(0xFF080A10),
+        topBar = {
+            // Language Selection & Brand Header
+            Surface(
+                color = Color(0xFF141925),
+                tonalElevation = 6.dp
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "CINEVERSE",
+                        color = Color(0xFFE5093F),
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    OutlinedButton(
+                        onClick = { showLanguageDialog = true },
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF65CFFF)),
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                    ) {
+                        Text("🌐 $userLangName", fontSize = 13.sp)
+                    }
+                }
+            }
+        },
         bottomBar = {
             // Premium Floating OTT Bottom Navigation Bar
             NavigationBar(
@@ -214,7 +254,7 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(420.dp)
+                                    .height(400.dp)
                             ) {
                                 val backdropUrl = "https://image.tmdb.org/t/p/original${featured.backdropPath ?: featured.posterPath}"
                                 AsyncImage(
@@ -319,12 +359,14 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                             Spacer(modifier = Modifier.height(12.dp))
                         }
 
+                        // Dynamic Language Preference Row
+                        if (languageMovies.isNotEmpty()) {
+                            ContentRow(title = "🌟 Top $userLangName Movies", movies = languageMovies, onMovieClick = { selectedMovie = it })
+                            Spacer(modifier = Modifier.height(20.dp))
+                        }
+
                         if (trendingMovies.isNotEmpty()) {
                             ContentRow(title = "🔥 Trending Today", movies = trendingMovies, onMovieClick = { selectedMovie = it })
-                        }
-                        if (trendingWeekMovies.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(24.dp))
-                            ContentRow(title = "📈 Trending This Week", movies = trendingWeekMovies, onMovieClick = { selectedMovie = it })
                         }
                         if (popularMovies.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(24.dp))
@@ -342,10 +384,6 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                             Spacer(modifier = Modifier.height(24.dp))
                             TvContentRow(title = "📺 Popular TV Shows", shows = popularTvShows)
                         }
-                        if (topRatedTvShows.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(24.dp))
-                            TvContentRow(title = "⭐ Top Rated TV Shows", shows = topRatedTvShows)
-                        }
                         if (airingTodayTv.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(24.dp))
                             TvContentRow(title = "📡 Airing Today TV Shows", shows = airingTodayTv)
@@ -359,9 +397,9 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                             .fillMaxSize()
                             .padding(20.dp)
                     ) {
-                        Text("All Movies Catalog", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                        Text("All Movies Catalog ($userLangName)", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(16.dp))
-                        val allMovies = (trendingMovies + popularMovies + topRatedMovies + upcomingMovies).distinctBy { it.id }
+                        val allMovies = (languageMovies + trendingMovies + popularMovies + topRatedMovies).distinctBy { it.id }
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(2),
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -382,7 +420,7 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                     ) {
                         Text("All TV Shows Catalog", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(16.dp))
-                        val allShows = (popularTvShows + topRatedTvShows + airingTodayTv).distinctBy { it.id }
+                        val allShows = (popularTvShows + airingTodayTv).distinctBy { it.id }
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(2),
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -430,7 +468,7 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                         } else if (searchQuery.isNotBlank()) {
                             Text("No results found for '$searchQuery'.", color = Color.LightGray, fontSize = 15.sp)
                         } else {
-                            Text("Type a movie title to search across all collections...", color = Color.Gray, fontSize = 15.sp)
+                            Text("Type a movie title to search...", color = Color.Gray, fontSize = 15.sp)
                         }
                     }
                 }
@@ -493,6 +531,53 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                     }
                 }
             }
+        }
+
+        // Language Selection Dialog
+        if (showLanguageDialog) {
+            val languages = listOf(
+                "en" to "English",
+                "ta" to "Tamil (தமிழ்)",
+                "hi" to "Hindi (हिन्दी)",
+                "te" to "Telugu (తెలుగు)",
+                "ml" to "Malayalam (മലയാളം)",
+                "ko" to "Korean (한국어)",
+                "es" to "Spanish (Español)",
+                "fr" to "French (Français)"
+            )
+            AlertDialog(
+                onDismissRequest = { showLanguageDialog = false },
+                containerColor = Color(0xFF141925),
+                title = { Text("Select Content Language", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        languages.forEach { (code, name) ->
+                            Button(
+                                onClick = {
+                                    userLang = code
+                                    userLangName = name
+                                    sessionManager.preferredLanguage = code
+                                    sessionManager.preferredLanguageName = name
+                                    showLanguageDialog = false
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (userLang == code) Color(0xFFE5093F) else Color(0xFF1B2230)
+                                ),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(name, color = Color.White, fontSize = 15.sp)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    OutlinedButton(onClick = { showLanguageDialog = false }) {
+                        Text("Cancel", color = Color.White)
+                    }
+                }
+            )
         }
 
         // Luxury Details Modal

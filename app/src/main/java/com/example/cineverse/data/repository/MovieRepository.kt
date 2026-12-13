@@ -19,6 +19,8 @@ class MovieRepository {
     suspend fun getPopularTvShows() = api.getPopularTvShows(apiKey)
     suspend fun getTopRatedTvShows() = api.getTopRatedTvShows(apiKey)
     suspend fun getAiringTodayTvShows() = api.getAiringTodayTvShows(apiKey)
+    suspend fun discoverMoviesByLanguage(languageCode: String) = api.discoverMoviesByLanguage(apiKey, languageCode)
+    suspend fun discoverTvByLanguage(languageCode: String) = api.discoverTvByLanguage(apiKey, languageCode)
     suspend fun searchMovies(query: String) = api.searchMovies(apiKey, query)
     suspend fun searchTvShows(query: String) = api.searchTvShows(apiKey, query)
     suspend fun getMovieDetails(movieId: Int) = api.getMovieDetails(movieId, apiKey)

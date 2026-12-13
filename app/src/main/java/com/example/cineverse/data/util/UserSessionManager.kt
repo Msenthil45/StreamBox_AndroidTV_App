@@ -18,6 +18,14 @@ class UserSessionManager(context: Context) {
         get() = prefs.getString("user_phone", "") ?: ""
         set(value) = prefs.edit().putString("user_phone", value).apply()
 
+    var preferredLanguage: String
+        get() = prefs.getString("preferred_language", "en") ?: "en"
+        set(value) = prefs.edit().putString("preferred_language", value).apply()
+
+    var preferredLanguageName: String
+        get() = prefs.getString("preferred_language_name", "English") ?: "English"
+        set(value) = prefs.edit().putString("preferred_language_name", value).apply()
+
     fun logout() {
         prefs.edit().clear().apply()
     }

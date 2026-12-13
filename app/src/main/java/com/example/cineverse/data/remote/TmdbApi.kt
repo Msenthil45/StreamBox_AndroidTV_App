@@ -52,6 +52,20 @@ interface TmdbApi {
         @Query("api_key") apiKey: String
     ): TvShowResponse
 
+    @GET("discover/movie")
+    suspend fun discoverMoviesByLanguage(
+        @Query("api_key") apiKey: String,
+        @Query("with_original_language") languageCode: String,
+        @Query("sort_by") sortBy: String = "popularity.desc"
+    ): MovieResponse
+
+    @GET("discover/tv")
+    suspend fun discoverTvByLanguage(
+        @Query("api_key") apiKey: String,
+        @Query("with_original_language") languageCode: String,
+        @Query("sort_by") sortBy: String = "popularity.desc"
+    ): TvShowResponse
+
     @GET("search/movie")
     suspend fun searchMovies(
         @Query("api_key") apiKey: String,
