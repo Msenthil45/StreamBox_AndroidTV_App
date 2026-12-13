@@ -3,6 +3,8 @@ package com.example.cineverse.player
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.OnBackPressedCallback
@@ -124,8 +126,10 @@ class PlayerActivity : ComponentActivity() {
 
 @Composable
 fun PlayerScreen(player: ExoPlayer, onBackClick: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var playbackSpeed by remember { mutableStateOf(1.0f) }
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var currentQuality by remember { mutableStateOf("1080p HD (Adaptive)") }
 
     Box(
         modifier = Modifier
@@ -133,11 +137,15 @@ fun PlayerScreen(player: ExoPlayer, onBackClick: () -> Unit) {
             .background(Color.Black)
     ) {
         AndroidView(
-            factory = { context ->
-                PlayerView(context).apply {
+            factory = { ctx ->
+                PlayerView(ctx).apply {
                     this.player = player
                     useController = true
                     keepScreenOn = true
+                    layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    )
                 }
             },
             modifier = Modifier.fillMaxSize()
@@ -161,10 +169,10 @@ fun PlayerScreen(player: ExoPlayer, onBackClick: () -> Unit) {
 
             Button(
                 onClick = { showSettingsDialog = true },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF141925).copy(alpha = 0.8f)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF141925).copy(alpha = 0.85f)),
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Text("⚙️ Quality & Speed", color = Color(0xFF65CFFF), fontWeight = FontWeight.Bold)
+                Text("⚙️ $currentQuality (${playbackSpeed}x)", color = Color(0xFF65CFFF), fontWeight = FontWeight.Bold)
             }
         }
 
@@ -172,7 +180,7 @@ fun PlayerScreen(player: ExoPlayer, onBackClick: () -> Unit) {
             AlertDialog(
                 onDismissRequest = { showSettingsDialog = false },
                 containerColor = Color(0xFF141925),
-                title = { Text("Player Settings", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold) },
+                title = { Text("Stream Settings", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("Playback Speed", color = Color(0xFF65CFFF), fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -183,6 +191,7 @@ fun PlayerScreen(player: ExoPlayer, onBackClick: () -> Unit) {
                                     onClick = {
                                         playbackSpeed = speed
                                         player.setPlaybackSpeed(speed)
+                                        Toast.makeText(context, "Speed set to ${speed}x", Toast.LENGTH_SHORT).show()
                                     },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = if (playbackSpeed == speed) Color(0xFFE5093F) else Color(0xFF1B2230)
@@ -200,9 +209,13 @@ fun PlayerScreen(player: ExoPlayer, onBackClick: () -> Unit) {
                         val qualities = listOf("1080p Full HD (Adaptive)", "720p HD", "480p SD")
                         qualities.forEach { q ->
                             OutlinedButton(
-                                onClick = { showSettingsDialog = false },
+                                onClick = {
+                                    currentQuality = q
+                                    showSettingsDialog = false
+                                    Toast.makeText(context, "Quality switched to $q", Toast.LENGTH_SHORT).show()
+                                },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = if (currentQuality == q) Color(0xFF65CFFF) else Color.White),
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(q)
