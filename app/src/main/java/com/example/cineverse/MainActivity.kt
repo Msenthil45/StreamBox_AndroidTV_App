@@ -47,9 +47,9 @@ class MainActivity : ComponentActivity() {
             CINEVERSETheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = Color(0xFF080A10) // Luxury Cineverse Background
+                    color = Color(0xFF0F171E) // Amazon Prime Mobile Dark Blue Background
                 ) {
-                    CineverseMobileApp(
+                    CineversePrimeApp(
                         onPlayClick = {
                             startActivity(PlayerActivity.createIntent(this))
                         }
@@ -70,7 +70,7 @@ data class MobileDataBundle(
 )
 
 @Composable
-fun CineverseMobileApp(onPlayClick: () -> Unit) {
+fun CineversePrimeApp(onPlayClick: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val dbManager = remember { LocalDatabaseManager(context) }
     val sessionManager = remember { UserSessionManager(context) }
@@ -99,22 +99,21 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
 
     fun loadSampleDemoData() {
         trendingMovies = listOf(
-            Movie(1, "The Dark Knight", "Action thriller masterpiece featuring Batman in Gotham City.", null, null, 9.0, "2008-07-18"),
-            Movie(2, "Inception", "A thief who steals corporate secrets through dream-sharing technology.", null, null, 8.8, "2010-07-16"),
-            Movie(3, "Interstellar", "A team of explorers travel through a wormhole in space to ensure humanity's survival.", null, null, 8.7, "2014-11-07")
+            Movie(1, "The Rings of Power", "Epic fantasy series set in Middle-earth.", null, null, 8.9, "2024-09-01"),
+            Movie(2, "Road House", "Ex-UFC fighter takes a job as a bouncer at a rough-and-tumble roadhouse.", null, null, 7.8, "2024-03-21"),
+            Movie(3, "The Idea of You", "A 40-year-old single mom begins an unexpected romance with a 24-year-old boyband singer.", null, null, 8.1, "2024-05-02")
         )
         popularMovies = trendingMovies
         topRatedMovies = trendingMovies
         upcomingMovies = trendingMovies
         popularTvShows = listOf(
-            TvShow(1, "Breaking Bad", "A chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing drugs.", null, null, 9.5, "2008-01-20"),
-            TvShow(2, "Stranger Things", "When a young boy vanishes, a small town uncovers a mystery involving secret experiments.", null, null, 8.7, "2016-07-15")
+            TvShow(1, "The Boys", "A fun and irreverent take on what happens when superheroes abuse their superpowers.", null, null, 9.2, "2019-07-26"),
+            TvShow(2, "Fallout", "In a future, post-apocalyptic Los Angeles brought about by nuclear decimation.", null, null, 8.6, "2024-04-10")
         )
         airingTodayTv = popularTvShows
         languageMovies = trendingMovies
     }
 
-    // Load data based on user language preference
     LaunchedEffect(userLang) {
         try {
             val result = withTimeoutOrNull(5000L) {
@@ -145,7 +144,7 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                 }
                 else -> {
                     loadSampleDemoData()
-                    errorMessage = "Offline Mode: Showing premium demo content."
+                    errorMessage = "Offline Mode: Showing Prime demo content."
                 }
             }
 
@@ -156,7 +155,7 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
             }
         } catch (_: Exception) {
             loadSampleDemoData()
-            errorMessage = "Offline Mode: Showing premium demo content."
+            errorMessage = "Offline Mode: Showing Prime demo content."
         } finally {
             isLoading = false
         }
@@ -177,45 +176,69 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
     }
 
     Scaffold(
-        containerColor = Color(0xFF080A10),
+        containerColor = Color(0xFF0F171E), // Prime Dark Blue
         topBar = {
-            // Language Selection & Brand Header
+            // Amazon Prime Video Mobile Top Navigation Bar
             Surface(
-                color = Color(0xFF141925),
-                tonalElevation = 6.dp
+                color = Color(0xFF0F171E),
+                tonalElevation = 4.dp
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "CINEVERSE",
-                        color = Color(0xFFE5093F),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    OutlinedButton(
-                        onClick = { showLanguageDialog = true },
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF65CFFF)),
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("🌐 $userLangName", fontSize = 13.sp)
+                        Text(
+                            text = "prime video",
+                            color = Color(0xFF00A8E1), // Prime Blue
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        OutlinedButton(
+                            onClick = { showLanguageDialog = true },
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF65CFFF)),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
+                        ) {
+                            Text("🌐 $userLangName", fontSize = 12.sp)
+                        }
+                    }
+
+                    // Horizontal Category Navigation Pills (Home, Movies, TV Shows, Sports, Live TV)
+                    val topNavTabs = listOf("Home", "Movies", "TV Shows", "Sports", "Live TV")
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(topNavTabs) { tab ->
+                            val isSelected = selectedTab == tab
+                            Text(
+                                text = tab,
+                                color = if (isSelected) Color.White else Color(0xFFAAB4C5),
+                                fontSize = 15.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                modifier = Modifier
+                                    .clickable { selectedTab = tab }
+                                    .padding(bottom = 4.dp)
+                            )
+                        }
                     }
                 }
             }
         },
         bottomBar = {
-            // Premium Floating OTT Bottom Navigation Bar
+            // Bottom Navigation Bar
             NavigationBar(
-                containerColor = Color(0xFF141925),
-                tonalElevation = 12.dp
+                containerColor = Color(0xFF0F171E),
+                tonalElevation = 8.dp
             ) {
-                val tabs = listOf("Home", "Movies", "TV Shows", "Search", "My List")
-                tabs.forEach { tab ->
+                val bottomTabs = listOf("Home", "Movies", "TV Shows", "Search", "My List")
+                bottomTabs.forEach { tab ->
                     NavigationBarItem(
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
@@ -228,12 +251,12 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                                     "Search" -> "🔍"
                                     else -> "⭐"
                                 },
-                                fontSize = 20.sp
+                                fontSize = 18.sp
                             )
                         },
-                        label = { Text(tab, color = if (selectedTab == tab) Color(0xFF65CFFF) else Color.LightGray, fontSize = 11.sp, fontWeight = FontWeight.Medium) },
+                        label = { Text(tab, color = if (selectedTab == tab) Color(0xFF00A8E1) else Color.LightGray, fontSize = 10.sp) },
                         colors = NavigationBarItemDefaults.colors(
-                            indicatorColor = Color(0xFFE5093F).copy(alpha = 0.25f)
+                            indicatorColor = Color(0xFF00A8E1).copy(alpha = 0.2f)
                         )
                     )
                 }
@@ -242,19 +265,19 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             when (selectedTab) {
-                "Home" -> {
+                "Home", "Sports", "Live TV" -> {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                     ) {
-                        // Premium Featured Hero Banner
+                        // Amazon Prime Style Hero Banner
                         val featured = trendingMovies.firstOrNull()
                         if (featured != null) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(400.dp)
+                                    .height(440.dp)
                             ) {
                                 val backdropUrl = "https://image.tmdb.org/t/p/original${featured.backdropPath ?: featured.posterPath}"
                                 AsyncImage(
@@ -263,13 +286,13 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
                                 )
-                                // Multi-stop Luxury Gradient Vignette
+                                // Gradient Vignette
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .background(
                                             Brush.verticalGradient(
-                                                colors = listOf(Color.Transparent, Color(0xFF080A10).copy(alpha = 0.8f), Color(0xFF080A10)),
+                                                colors = listOf(Color.Transparent, Color(0xFF0F171E).copy(alpha = 0.85f), Color(0xFF0F171E)),
                                                 startY = 250f
                                             )
                                         )
@@ -277,58 +300,51 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
 
                                 Column(
                                     modifier = Modifier
-                                        .align(Alignment.BottomStart)
-                                        .padding(24.dp)
+                                        .align(Alignment.BottomCenter)
+                                        .padding(20.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Surface(
-                                            color = Color(0xFFE5093F),
-                                            shape = RoundedCornerShape(4.dp)
-                                        ) {
-                                            Text(
-                                                text = "TOP 10",
-                                                color = Color.White,
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                        Text(
-                                            text = "⭐ ${featured.voteAverage ?: "9.2"} · ${featured.releaseDate?.take(4) ?: "2026"} · 4K HDR",
-                                            color = Color(0xFF65CFFF),
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(6.dp))
                                     Text(
-                                        text = featured.title ?: "Featured Masterpiece",
-                                        color = Color.White,
-                                        fontSize = 30.sp,
+                                        text = "prime",
+                                        color = Color(0xFF00A8E1),
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = featured.overview ?: "Experience cinematic excellence on CINEVERSE.",
-                                        color = Color(0xFFAAB4C5),
+                                        text = "NEW SEASON",
+                                        color = Color(0xFF00FF88),
                                         fontSize = 13.sp,
-                                        maxLines = 2,
-                                        modifier = Modifier.width(600.dp)
+                                        fontWeight = FontWeight.Bold
                                     )
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Button(
-                                            onClick = onPlayClick,
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE5093F)),
-                                            shape = RoundedCornerShape(8.dp)
-                                        ) {
-                                            Text("▶ Play Movie", color = Color.White, fontWeight = FontWeight.Bold)
-                                        }
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = featured.title ?: "The Rings of Power",
+                                        color = Color.White,
+                                        fontSize = 28.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Spacer(modifier = Modifier.height(12.dp))
+
+                                    // Prime Style Play S2 E1 Button
+                                    Button(
+                                        onClick = onPlayClick,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFFFFF)),
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Text("▶ Play S2 E1", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    }
+
+                                    Spacer(modifier = Modifier.height(8.dp))
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
                                         OutlinedButton(
                                             onClick = { selectedMovie = featured },
+                                            modifier = Modifier.weight(1f),
                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
                                             shape = RoundedCornerShape(8.dp)
                                         ) {
@@ -342,191 +358,168 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                                                     watchlist = dbManager.getWatchlist(activeProfileId)
                                                 }
                                             },
-                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF65CFFF)),
+                                            modifier = Modifier.weight(1f),
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF00A8E1)),
                                             shape = RoundedCornerShape(8.dp)
                                         ) {
-                                            Text(if (watchlist.any { it.tmdbId == featured.id }) "✓ In Watchlist" else "+ Watchlist")
+                                            Text(if (watchlist.any { it.tmdbId == featured.id }) "✓ Watchlist" else "+ Watchlist")
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    // Carousel Indicator Dots
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        repeat(5) { index ->
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(if (index == 0) 8.dp else 6.dp)
+                                                    .clip(RoundedCornerShape(50))
+                                                    .background(if (index == 0) Color.White else Color.Gray)
+                                            )
                                         }
                                     }
                                 }
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(20.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
 
                         errorMessage?.let {
-                            Text(text = it, color = Color(0xFFFFCC00), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp))
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(text = it, color = Color(0xFFFFCC00), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                         }
 
-                        // Dynamic Language Preference Row
+                        // Prime Widescreen Thumbnail Rows
                         if (languageMovies.isNotEmpty()) {
-                            ContentRow(title = "🌟 Top $userLangName Movies", movies = languageMovies, onMovieClick = { selectedMovie = it })
+                            WidescreenContentRow(title = "Prime $userLangName Movies", movies = languageMovies, onMovieClick = { selectedMovie = it })
                             Spacer(modifier = Modifier.height(20.dp))
                         }
-
                         if (trendingMovies.isNotEmpty()) {
-                            ContentRow(title = "🔥 Trending Today", movies = trendingMovies, onMovieClick = { selectedMovie = it })
+                            WidescreenContentRow(title = "Prime movies", movies = trendingMovies, onMovieClick = { selectedMovie = it })
                         }
                         if (popularMovies.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(24.dp))
-                            ContentRow(title = "🎬 Popular Movies", movies = popularMovies, onMovieClick = { selectedMovie = it })
+                            Spacer(modifier = Modifier.height(20.dp))
+                            WidescreenContentRow(title = "Prime Originals", movies = popularMovies, onMovieClick = { selectedMovie = it })
                         }
                         if (topRatedMovies.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(24.dp))
-                            ContentRow(title = "🏆 Top Rated Movies", movies = topRatedMovies, onMovieClick = { selectedMovie = it })
-                        }
-                        if (upcomingMovies.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(24.dp))
-                            ContentRow(title = "🚀 Upcoming Movies", movies = upcomingMovies, onMovieClick = { selectedMovie = it })
+                            Spacer(modifier = Modifier.height(20.dp))
+                            WidescreenContentRow(title = "Top Rated Movies", movies = topRatedMovies, onMovieClick = { selectedMovie = it })
                         }
                         if (popularTvShows.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(24.dp))
-                            TvContentRow(title = "📺 Popular TV Shows", shows = popularTvShows)
-                        }
-                        if (airingTodayTv.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(24.dp))
-                            TvContentRow(title = "📡 Airing Today TV Shows", shows = airingTodayTv)
+                            Spacer(modifier = Modifier.height(20.dp))
+                            TvWidescreenContentRow(title = "Prime TV Shows", shows = popularTvShows)
                         }
                         Spacer(modifier = Modifier.height(40.dp))
                     }
                 }
                 "Movies" -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(20.dp)
-                    ) {
-                        Text("All Movies Catalog ($userLangName)", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(16.dp))
+                    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+                        Text("Prime Movies Catalog", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(14.dp))
                         val allMovies = (languageMovies + trendingMovies + popularMovies + topRatedMovies).distinctBy { it.id }
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            columns = GridCells.Fixed(1),
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(allMovies) { movie ->
-                                MovieGridItem(movie = movie, onClick = { selectedMovie = movie })
+                                WidescreenGridItem(movie = movie, onClick = { selectedMovie = movie })
                             }
                         }
                     }
                 }
                 "TV Shows" -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(20.dp)
-                    ) {
-                        Text("All TV Shows Catalog", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(16.dp))
+                    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+                        Text("Prime TV Shows Catalog", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(14.dp))
                         val allShows = (popularTvShows + airingTodayTv).distinctBy { it.id }
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            columns = GridCells.Fixed(1),
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(allShows) { show ->
-                                TvGridItem(show = show)
+                                TvWidescreenGridItem(show = show)
                             }
                         }
                     }
                 }
                 "Search" -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(20.dp)
-                    ) {
-                        Text("Search Catalog", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(14.dp))
+                    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+                        Text("Search Prime", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(12.dp))
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
                             label = { Text("Search movies or TV shows...") },
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Color(0xFF65CFFF),
-                                unfocusedBorderColor = Color.Gray,
-                                focusedLabelColor = Color(0xFF65CFFF)
-                            )
+                            shape = RoundedCornerShape(12.dp)
                         )
-                        Spacer(modifier = Modifier.height(20.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
                         if (searchResults.isNotEmpty()) {
                             LazyVerticalGrid(
-                                columns = GridCells.Fixed(2),
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                columns = GridCells.Fixed(1),
                                 verticalArrangement = Arrangement.spacedBy(14.dp),
                                 modifier = Modifier.fillMaxSize()
                             ) {
                                 items(searchResults) { movie ->
-                                    MovieGridItem(movie = movie, onClick = { selectedMovie = movie })
+                                    WidescreenGridItem(movie = movie, onClick = { selectedMovie = movie })
                                 }
                             }
                         } else if (searchQuery.isNotBlank()) {
-                            Text("No results found for '$searchQuery'.", color = Color.LightGray, fontSize = 15.sp)
+                            Text("No results found.", color = Color.LightGray)
                         } else {
-                            Text("Type a movie title to search...", color = Color.Gray, fontSize = 15.sp)
+                            Text("Type a title to search...", color = Color.Gray)
                         }
                     }
                 }
                 "My List" -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(20.dp)
-                    ) {
-                        Text("My Watchlist", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+                        Text("My Watchlist", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(16.dp))
                         if (watchlist.isNotEmpty()) {
                             LazyVerticalGrid(
-                                columns = GridCells.Fixed(2),
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                columns = GridCells.Fixed(1),
                                 verticalArrangement = Arrangement.spacedBy(14.dp),
                                 modifier = Modifier.fillMaxSize()
                             ) {
                                 items(watchlist) { item ->
                                     Card(
                                         modifier = Modifier
-                                            .height(220.dp)
+                                            .fillMaxWidth()
+                                            .height(200.dp)
                                             .clickable {
                                                 selectedMovie = Movie(item.tmdbId, item.title, "", item.posterPath, null, 0.0, "")
                                             },
                                         colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2230)),
-                                        shape = RoundedCornerShape(12.dp)
+                                        shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Column(modifier = Modifier.fillMaxSize()) {
+                                        Box(modifier = Modifier.fillMaxSize()) {
                                             val imageUrl = "https://image.tmdb.org/t/p/w500${item.posterPath}"
                                             AsyncImage(
                                                 model = imageUrl,
                                                 contentDescription = item.title,
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(175.dp),
+                                                modifier = Modifier.fillMaxSize(),
                                                 contentScale = ContentScale.Crop
                                             )
                                             Box(
                                                 modifier = Modifier
                                                     .fillMaxSize()
-                                                    .padding(6.dp),
-                                                contentAlignment = Alignment.Center
+                                                    .background(Color.Black.copy(alpha = 0.4f))
+                                                    .padding(16.dp),
+                                                contentAlignment = Alignment.BottomStart
                                             ) {
-                                                Text(
-                                                    text = item.title,
-                                                    color = Color.White,
-                                                    fontSize = 13.sp,
-                                                    fontWeight = FontWeight.Medium,
-                                                    maxLines = 1
-                                                )
+                                                Text(text = item.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                             }
                                         }
                                     }
                                 }
                             }
                         } else {
-                            Text("Your watchlist is empty. Add movies from Home or Search!", color = Color.LightGray, fontSize = 15.sp)
+                            Text("Your watchlist is empty.", color = Color.LightGray)
                         }
                     }
                 }
@@ -562,7 +555,7 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (userLang == code) Color(0xFFE5093F) else Color(0xFF1B2230)
+                                    containerColor = if (userLang == code) Color(0xFF00A8E1) else Color(0xFF1B2230)
                                 ),
                                 shape = RoundedCornerShape(8.dp)
                             ) {
@@ -580,7 +573,7 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
             )
         }
 
-        // Luxury Details Modal
+        // Details Modal
         selectedMovie?.let { movie ->
             AlertDialog(
                 onDismissRequest = { selectedMovie = null },
@@ -595,12 +588,12 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(200.dp)
-                                .clip(RoundedCornerShape(12.dp)),
+                                .clip(RoundedCornerShape(10.dp)),
                             contentScale = ContentScale.Crop
                         )
                         Spacer(modifier = Modifier.height(14.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(text = "⭐ ${movie.voteAverage ?: "8.5"}", color = Color(0xFF65CFFF), fontWeight = FontWeight.Bold)
+                            Text(text = "⭐ ${movie.voteAverage ?: "8.5"}", color = Color(0xFF00A8E1), fontWeight = FontWeight.Bold)
                             Text(text = "📅 ${movie.releaseDate ?: "2026"}", color = Color(0xFFAAB4C5))
                         }
                         Spacer(modifier = Modifier.height(10.dp))
@@ -613,7 +606,7 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                             selectedMovie = null
                             onPlayClick()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE5093F)),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A8E1)),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text("▶ Play Video", color = Color.White, fontWeight = FontWeight.Bold)
@@ -629,7 +622,7 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
                         },
                         shape = RoundedCornerShape(8.dp)
                     ) {
-                        Text("+ Add to Watchlist", color = Color(0xFF65CFFF))
+                        Text("+ Watchlist", color = Color(0xFF00A8E1))
                     }
                 }
             )
@@ -637,56 +630,69 @@ fun CineverseMobileApp(onPlayClick: () -> Unit) {
     }
 }
 
+// Widescreen Amazon Prime Style Thumbnail Cards
 @Composable
-fun ContentRow(
+fun WidescreenContentRow(
     title: String,
     movies: List<Movie>,
     onMovieClick: (Movie) -> Unit
 ) {
-    Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
         Text(
             text = title,
             color = Color.White,
-            fontSize = 19.sp,
+            fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = 10.dp)
         )
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(movies) { movie ->
                 Card(
                     modifier = Modifier
-                        .width(140.dp)
-                        .height(210.dp)
+                        .width(220.dp)
+                        .height(130.dp)
                         .clickable { onMovieClick(movie) },
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2230)),
-                    shape = RoundedCornerShape(12.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                    shape = RoundedCornerShape(8.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        val imageUrl = "https://image.tmdb.org/t/p/w500${movie.posterPath}"
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        val imageUrl = "https://image.tmdb.org/t/p/w500${movie.backdropPath ?: movie.posterPath}"
                         AsyncImage(
                             model = imageUrl,
                             contentDescription = movie.title,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(165.dp),
+                            modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
                         )
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(6.dp),
-                            contentAlignment = Alignment.Center
+                                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))))
+                                .padding(8.dp),
+                            contentAlignment = Alignment.BottomStart
                         ) {
-                            Text(
-                                text = movie.title ?: "Unknown",
-                                color = Color.White,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = movie.title ?: "Unknown",
+                                    color = Color.White,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = "prime",
+                                    color = Color(0xFF00A8E1),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }
@@ -696,53 +702,65 @@ fun ContentRow(
 }
 
 @Composable
-fun TvContentRow(
+fun TvWidescreenContentRow(
     title: String,
     shows: List<TvShow>
 ) {
-    Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
         Text(
             text = title,
             color = Color.White,
-            fontSize = 19.sp,
+            fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = 10.dp)
         )
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(shows) { show ->
                 Card(
                     modifier = Modifier
-                        .width(140.dp)
-                        .height(210.dp),
+                        .width(220.dp)
+                        .height(130.dp),
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2230)),
-                    shape = RoundedCornerShape(12.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                    shape = RoundedCornerShape(8.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        val imageUrl = "https://image.tmdb.org/t/p/w500${show.posterPath}"
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        val imageUrl = "https://image.tmdb.org/t/p/w500${show.backdropPath ?: show.posterPath}"
                         AsyncImage(
                             model = imageUrl,
                             contentDescription = show.name,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(165.dp),
+                            modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
                         )
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(6.dp),
-                            contentAlignment = Alignment.Center
+                                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))))
+                                .padding(8.dp),
+                            contentAlignment = Alignment.BottomStart
                         ) {
-                            Text(
-                                text = show.name ?: "Unknown",
-                                color = Color.White,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = show.name ?: "Unknown",
+                                    color = Color.White,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = "prime",
+                                    color = Color(0xFF00A8E1),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }
@@ -752,37 +770,36 @@ fun TvContentRow(
 }
 
 @Composable
-fun MovieGridItem(movie: Movie, onClick: () -> Unit) {
+fun WidescreenGridItem(movie: Movie, onClick: () -> Unit) {
     Card(
         modifier = Modifier
-            .height(230.dp)
+            .fillMaxWidth()
+            .height(180.dp)
             .clickable { onClick() },
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2230)),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+        shape = RoundedCornerShape(10.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            val imageUrl = "https://image.tmdb.org/t/p/w500${movie.posterPath}"
+        Box(modifier = Modifier.fillMaxSize()) {
+            val imageUrl = "https://image.tmdb.org/t/p/w500${movie.backdropPath ?: movie.posterPath}"
             AsyncImage(
                 model = imageUrl,
                 contentDescription = movie.title,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp),
+                modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(6.dp),
-                contentAlignment = Alignment.Center
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))))
+                    .padding(12.dp),
+                contentAlignment = Alignment.BottomStart
             ) {
                 Text(
                     text = movie.title ?: "Unknown",
                     color = Color.White,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -790,35 +807,35 @@ fun MovieGridItem(movie: Movie, onClick: () -> Unit) {
 }
 
 @Composable
-fun TvGridItem(show: TvShow) {
+fun TvWidescreenGridItem(show: TvShow) {
     Card(
-        modifier = Modifier.height(230.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(180.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2230)),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+        shape = RoundedCornerShape(10.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            val imageUrl = "https://image.tmdb.org/t/p/w500${show.posterPath}"
+        Box(modifier = Modifier.fillMaxSize()) {
+            val imageUrl = "https://image.tmdb.org/t/p/w500${show.backdropPath ?: show.posterPath}"
             AsyncImage(
                 model = imageUrl,
                 contentDescription = show.name,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp),
+                modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(6.dp),
-                contentAlignment = Alignment.Center
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))))
+                    .padding(12.dp),
+                contentAlignment = Alignment.BottomStart
             ) {
                 Text(
                     text = show.name ?: "Unknown",
                     color = Color.White,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
