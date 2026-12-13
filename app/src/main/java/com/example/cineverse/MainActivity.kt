@@ -29,6 +29,7 @@ import coil.compose.AsyncImage
 import com.example.cineverse.data.local.LocalDatabaseManager
 import com.example.cineverse.data.local.ViewingHistoryItem
 import com.example.cineverse.data.local.WatchlistItem
+import com.example.cineverse.data.model.CastMember
 import com.example.cineverse.data.model.Movie
 import com.example.cineverse.data.model.MovieResponse
 import com.example.cineverse.data.model.TvShow
@@ -95,9 +96,14 @@ fun CineversePrimeApp(onPlayClick: (Int, String, String?) -> Unit) {
     var searchQuery by remember { mutableStateOf("") }
     var searchResults by remember { mutableStateOf<List<Movie>>(emptyList()) }
     var selectedMovie by remember { mutableStateOf<Movie?>(null) }
+    var selectedMovieCast by remember { mutableStateOf<List<CastMember>>(emptyList()) }
     var watchlist by remember { mutableStateOf<List<WatchlistItem>>(dbManager.getWatchlist(activeProfileId)) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(true) }
+
+    // Genre filter for Movies catalog
+    var selectedGenre by remember { mutableStateOf("All") }
+    val genres = listOf("All", "Action", "Comedy", "Drama", "Sci-Fi", "Thriller")
 
     fun loadSampleDemoData() {
         trendingMovies = listOf(
@@ -160,6 +166,20 @@ fun CineversePrimeApp(onPlayClick: (Int, String, String?) -> Unit) {
             errorMessage = "Offline Mode: Showing Prime demo content."
         } finally {
             isLoading = false
+        }
+    }
+
+    // Fetch cast members when movie is selected
+    LaunchedEffect(selectedMovie) {
+        if (selectedMovie != null) {
+            try {
+                val credits = repository.getMovieCredits(selectedMovie!!.id)
+                selectedMovieCast = credits.cast
+            } catch (_: Exception) {
+                selectedMovieCast = emptyList()
+            }
+        } else {
+            selectedMovieCast = emptyList()
         }
     }
 
@@ -417,14 +437,35 @@ fun CineversePrimeApp(onPlayClick: (Int, String, String?) -> Unit) {
                 "Movies" -> {
                     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
                         Text("Prime Movies Catalog", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Genre Filter Chips
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(genres) { genre ->
+                                FilterChip(
+                                    selected = selectedGenre == genre,
+                                    onClick = { selectedGenre = genre },
+                                    label = { Text(genre) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = Color(0xFF00A8E1),
+                                        selectedLabelColor = Color.White,
+                                        containerColor = Color(0xFF1B2230),
+                                        labelColor = Color.LightGray
+                                    )
+                                )
+                            }
+                        }
+
                         Spacer(modifier = Modifier.height(14.dp))
                         val allMovies = (languageMovies + trendingMovies + popularMovies + topRatedMovies).distinctBy { it.id }
+                        val filteredMovies = if (selectedGenre == "All") allMovies else allMovies.filter { it.title?.contains(selectedGenre, ignoreCase = true) == true || it.overview?.contains(selectedGenre, ignoreCase = true) == true }
+
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(1),
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(allMovies) { movie ->
+                            items(filteredMovies) { movie ->
                                 WidescreenGridItem(movie = movie, onClick = { selectedMovie = movie })
                             }
                         }
@@ -572,7 +613,7 @@ fun CineversePrimeApp(onPlayClick: (Int, String, String?) -> Unit) {
             )
         }
 
-        // Details Modal
+        // Details Modal with Cast Headshots
         selectedMovie?.let { movie ->
             AlertDialog(
                 onDismissRequest = { selectedMovie = null },
@@ -597,6 +638,38 @@ fun CineversePrimeApp(onPlayClick: (Int, String, String?) -> Unit) {
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(text = movie.overview ?: "No synopsis available.", color = Color(0xFFAAB4C5), fontSize = 14.sp)
+
+                        // Cast Headshots Row
+                        if (selectedMovieCast.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(text = "Top Cast", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                items(selectedMovieCast.take(8)) { cast ->
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier.width(70.dp)
+                                    ) {
+                                        val profileUrl = "https://image.tmdb.org/t/p/w200${cast.profilePath}"
+                                        AsyncImage(
+                                            model = profileUrl,
+                                            contentDescription = cast.name,
+                                            modifier = Modifier
+                                                .size(60.dp)
+                                                .clip(RoundedCornerShape(50)),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = cast.name ?: "",
+                                            color = Color.White,
+                                            fontSize = 11.sp,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 },
                 confirmButton = {
